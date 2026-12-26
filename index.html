@@ -11,6 +11,9 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+  (function(){try{var t=localStorage.getItem('hbmr_theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();
+</script>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -25,6 +28,7 @@
       <a href="#/about" data-nav="about">ስለ እኛ</a>
       <a href="#/login" data-nav="login" id="navLogin">ግባ</a>
     </nav>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="ወደ ጨለማ ሞድ ቀይር" title="የቀለም ሁኔታ ቀይር"><span aria-hidden="true">🌙</span></button>
   </div>
 </header>
 <div id="app"></div>

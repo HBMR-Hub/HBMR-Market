@@ -39,10 +39,10 @@
     const switchLink = adminMode
       ? `<a href="#/dash/seller/overview"><i>🛍️</i>የሻጭ ዳሽቦርድ</a>`
       : (admin ? `<a href="#/dash/overview"><i>🛡️</i>ወደ አድሚን ዳሽቦርድ</a>` : '');
-    root.innerHTML = `<div class="dash"><aside class="side" id="side"><div class="who"><span class="mut sm-t">${adminMode ? 'አድሚን' : 'ሻጭ'}</span><b>${esc(ST.session.profile.full_name || ST.session.user.email)}</b><span class="mut sm-t">${esc(ST.session.user.email || '')}</span></div>
+    root.innerHTML = `<div class="dash"><aside class="side" id="side" aria-label="ዳሽቦርድ ናቪጌሽን"><div class="side-scroll" id="sideScroll"><div class="who"><span class="mut sm-t">${adminMode ? 'አድሚን' : 'ሻጭ'}</span><b>${esc(ST.session.profile.full_name || ST.session.user.email)}</b><span class="mut sm-t">${esc(ST.session.user.email || '')}</span></div>
       <h5>ምናሌ</h5>${nav.map(([k, ic, t]) => `<a href="#/dash/${admin && !adminMode && sellerMode ? 'seller/' : ''}${k}" class="${k === panel || (panel === 'pay' && k === 'products') || (panel === 'promote' && k === 'products') ? 'on' : ''}" data-p="${k}"><i>${ic}</i>${t}${badges[k] ? `<span class="cnt">${badges[k]}</span>` : ''}</a>`).join('')}
       ${switchLink ? `<h5>ዳሽቦርድ ቀይር</h5>${switchLink}` : ''}
-      <h5>ሌላ</h5><a href="#/"><i>🏠</i>ወደ ሆም ገጽ</a><a href="#/logout"><i>🚪</i>ውጣ</a></aside><div class="scrim" id="scrim"></div><main class="dmain" id="dm"><div class="empty">በመጫን ላይ…</div></main></div>`;
+      <h5>ሌላ</h5><a href="#/"><i>🏠</i>ወደ ሆም ገጽ</a><a href="#/logout"><i>🚪</i>ውጣ</a></div></aside><div class="scrim" id="scrim"></div><main class="dmain" id="dm"><div class="empty">በመጫን ላይ…</div></main></div>`;
     $('#scrim').onclick = () => { $('#side').classList.remove('open'); $('#scrim').classList.remove('open'); };
     $('#side').onclick = e => { if (e.target.closest('a')) { $('#side').classList.remove('open'); $('#scrim').classList.remove('open'); } };
     const P = adminMode ? ADM : SEL, fn = P[panel];

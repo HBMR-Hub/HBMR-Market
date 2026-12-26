@@ -1,5 +1,5 @@
 /* HBMR ማርኬት service worker — የገጹን ቅርፊት (app shell) ያስቀምጣል፤ የ Supabase ዳታ ሁልጊዜ ከኔትወርክ ነው */
-const VERSION = 'hbmr-v2';
+const VERSION = 'hbmr-v6';
 const SHELL = `shell-${VERSION}`;
 const IMGS  = `img-${VERSION}`;
 const PRECACHE = ['/', '/index.html', '/styles.css', '/config.js', '/js/api.js', '/js/seed.js', '/js/app.js', '/js/dash.js', '/offline.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];

@@ -36,6 +36,35 @@
     try { return await fn(); } catch (e) { toast(e.message || String(e), 'bad'); } finally { if (btn) btn.disabled = false; }
   }
 
+  // Theme preference is presentation-only; it does not touch authentication or user data.
+  const THEME_KEY = 'hbmr_theme';
+  function applyTheme(theme) {
+    const mode = theme === 'dark' ? 'dark' : 'light';
+    const root = document.documentElement;
+    root.setAttribute('data-theme', mode);
+    root.style.colorScheme = mode;
+    if (document.body) document.body.setAttribute('data-theme', mode);
+    const button = $('#themeToggle');
+    if (button) {
+      const dark = mode === 'dark';
+      button.innerHTML = `<span aria-hidden="true">${dark ? '☀️' : '🌙'}</span>`;
+      button.setAttribute('aria-label', dark ? 'ወደ ብርሃን ሞድ ቀይር' : 'ወደ ጨለማ ሞድ ቀይር');
+      button.setAttribute('aria-pressed', String(dark));
+      button.title = dark ? 'Light Mode' : 'Dark Mode';
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = mode === 'dark' ? '#11151b' : '#F28A1E';
+  }
+  function toggleTheme() {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
+  }
+  let savedTheme = 'light';
+  try { savedTheme = localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'; } catch (_) {}
+  applyTheme(savedTheme);
+
+  // Theme preference is presentation-only; it does not touch authentication or user data.
   const ST = { session: null, settings: {}, cats: [], timer: null };
   const publishFee = settings => {
     const base = Math.max(0, Number(settings.publish_fee == null || settings.publish_fee === '' ? 50 : settings.publish_fee) || 0);
@@ -279,6 +308,7 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
   $('#gsearch').onsubmit = e => { e.preventDefault(); const v = $('#gq').value.trim(); location.hash = '#/browse' + (v ? '?q=' + encodeURIComponent(v) : ''); };
   $('#yr').textContent = new Date().getFullYear();
+  $('#themeToggle').onclick = toggleTheme;
   $('#burger').onclick = () => { const s = $('.side'), sc = $('.scrim'); if (s) { s.classList.toggle('open'); sc && sc.classList.toggle('open'); } };
 
   /* PWA install */
