@@ -95,7 +95,7 @@
   }
 
   /* ---------- ads ---------- */
-  let adsenseLoaded = false;
+  let adsenseLoaded = !!document.querySelector("script[src*='pagead2.googlesyndication.com/pagead/js/adsbygoogle.js']");
   function adsenseSlot(kind) {
     const c = ST.settings.adsense_client, s = ST.settings['adsense_slot_' + kind];
     if (c && s) {
