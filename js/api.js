@@ -398,5 +398,77 @@
   }
 
   window.api = MODE === 'supabase' ? sbApi() : demoApi();
+
+  /* ---------- Marketing Analytics ---------- */
+  window.api.analyticsTrack = async function (eventName, data = {}) {
+    try {
+      if (window.api.mode !== 'supabase' || !window.api.sb) return false;
+
+      const makeId = () => {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+          return window.crypto.randomUUID();
+        }
+        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+          const r = Math.random() * 16 | 0;
+          return (c === 'x' ? r : (r & 3 | 8)).toString(16);
+        });
+      };
+
+      let visitorId = localStorage.getItem('hbmr_analytics_visitor');
+      if (!visitorId) {
+        visitorId = makeId();
+        localStorage.setItem('hbmr_analytics_visitor', visitorId);
+      }
+
+      let sessionId = sessionStorage.getItem('hbmr_analytics_session');
+      if (!sessionId) {
+        sessionId = makeId();
+        sessionStorage.setItem('hbmr_analytics_session', sessionId);
+      }
+
+      let source = 'direct';
+      try {
+        const params = new URLSearchParams(location.search);
+        source = params.get('utm_source') || '';
+        if (!source && document.referrer) source = new URL(document.referrer).hostname;
+        if (!source) source = 'direct';
+      } catch (_) {
+        source = 'direct';
+      }
+
+      const { error } = await window.api.sb.rpc('analytics_track_event', {
+        p_event: eventName,
+        p_visitor: visitorId,
+        p_session: sessionId,
+        p_listing: data.listingId || null,
+        p_query: data.query || null,
+        p_source: source
+      });
+      if (error) {
+        console.warn('Analytics event was not saved:', error.message);
+        return false;
+      }
+      return true;
+    } catch (e) {
+      console.warn('Analytics tracking unavailable:', e);
+      return false;
+    }
+  };
+
+  window.api.adm.analyticsSummary = async function (days = 30) {
+    const range = [7, 30, 90].includes(Number(days)) ? Number(days) : 30;
+    if (window.api.mode !== 'supabase' || !window.api.sb) {
+      return {
+        days: range, page_views: 0, unique_visitors: 0, sessions: 0,
+        product_views: 0, searches: 0, installs: 0,
+        daily: [], top_products: [], top_searches: [], sources: []
+      };
+    }
+    const { data, error } = await window.api.sb.rpc('analytics_admin_summary', {
+      p_days: range
+    });
+    if (error) throw new Error(error.message);
+    return data || {};
+  };
   window.imgTools = { resize, blobToDataURL };
 })();

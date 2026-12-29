@@ -202,7 +202,10 @@
     const l = await api.listing(id);
     if (token !== rendering) return;
     if (!l) { app().innerHTML = wrap(`<div class="empty"><i>😕</i><b>ይህ እቃ አልተገኘም ወይም ተሽጧል</b><p><a class="btn" href="#/browse">ወደ እቃዎች</a></p></div>`); return; }
-    if (l.status === 'published') api.view(id);
+    if (l.status === 'published') {
+      api.view(id);
+      if (api.analyticsTrack) api.analyticsTrack('product_view', { listingId: id });
+    }
     const imgs = l.images && l.images.length ? l.images : [NOIMG];
     const sim = (await api.listings({ cat: l.category_id || '', limit: 9 })).items.filter(x => x.id !== l.id).slice(0, 8);
     if (token !== rendering) return;
@@ -280,6 +283,10 @@
   let rendering = 0;
   async function route() {
     const my = ++rendering, { parts, q } = parse(), r = parts[0] || 'home';
+    // Public traffic only; do not count admin/seller dashboard navigation.
+    if (r !== 'dash' && r !== 'logout' && api.analyticsTrack) {
+      api.analyticsTrack('page_view');
+    }
     document.body.classList.remove('hasitem'); $('.stickycall') && $('.stickycall').remove();
     const key = r === 'home' ? 'home' : r === 'dash' ? 'dash' : r === 'about' ? 'about' : r === 'login' || r === 'logout' ? 'login' : '';
     $$('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === key));
@@ -306,7 +313,12 @@
   });
   $('#modalX').onclick = closeModal; $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
-  $('#gsearch').onsubmit = e => { e.preventDefault(); const v = $('#gq').value.trim(); location.hash = '#/browse' + (v ? '?q=' + encodeURIComponent(v) : ''); };
+  $('#gsearch').onsubmit = e => {
+    e.preventDefault();
+    const v = $('#gq').value.trim();
+    if (v && api.analyticsTrack) api.analyticsTrack('search', { query: v });
+    location.hash = '#/browse' + (v ? '?q=' + encodeURIComponent(v) : '');
+  };
   $('#yr').textContent = new Date().getFullYear();
   $('#themeToggle').onclick = toggleTheme;
   $('#burger').onclick = () => { const s = $('.side'), sc = $('.scrim'); if (s) { s.classList.toggle('open'); sc && sc.classList.toggle('open'); } };
@@ -316,7 +328,10 @@
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('#installBtn').hidden = false; });
   $('#installBtn').onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $('#installBtn').hidden = true; };
   if (/iphone|ipad/i.test(navigator.userAgent) && !navigator.standalone) { $('#installBtn').hidden = false; $('#installBtn').onclick = () => modal('<h3>በ iPhone ላይ ለመጫን</h3><p>Safari ውስጥ <b>Share ⬆️</b> ይጫኑ → <b>Add to Home Screen</b> ይምረጡ።</p>'); }
-  window.addEventListener('appinstalled', () => { $('#installBtn').hidden = true; });
+  window.addEventListener('appinstalled', () => {
+    $('#installBtn').hidden = true;
+    if (api.analyticsTrack) api.analyticsTrack('pwa_install');
+  });
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });
 
   window.HBMR = {

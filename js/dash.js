@@ -19,7 +19,7 @@
   };
 
   const SELLER_NAV = [['overview', '📊', 'አጠቃላይ'], ['add', '➕', 'እቃ ጨምር'], ['products', '📦', 'የእኔ እቃዎች'], ['payments', '💳', 'ክፍያዎች'], ['profile', '👤', 'መገለጫ']];
-  const ADMIN_NAV = [['overview', '📊', 'አጠቃላይ'], ['review', '🧾', 'ክፍያ ግምገማ'], ['history', '📜', 'ታሪክ (የጸደቁ/የተሰረዙ)'], ['listings', '📦', 'ሁሉም እቃዎች'], ['sellers', '🧑‍💼', 'ሻጮች'], ['audit', '📈', 'የክፍያ ኦዲት'], ['accounts', '🏦', 'የክፍያ አካውንቶች'], ['categories', '🗂️', 'ምድቦች'], ['ads', '📣', 'ማስታወቂያዎች'], ['inquiries', '✉️', 'የማስታወቂያ ጥያቄዎች'], ['reports', '🚩', 'ሪፖርቶች'], ['pricing', '🏷️', 'ክፍያዎችና ቅናሾች'], ['settings', '⚙️', 'ቅንብር']];
+  const ADMIN_NAV = [['overview', '📊', 'አጠቃላይ'], ['marketing', '📣', 'Marketing Analytics'], ['review', '🧾', 'ክፍያ ግምገማ'], ['history', '📜', 'ታሪክ (የጸደቁ/የተሰረዙ)'], ['listings', '📦', 'ሁሉም እቃዎች'], ['sellers', '🧑‍💼', 'ሻጮች'], ['audit', '📈', 'የክፍያ ኦዲት'], ['accounts', '🏦', 'የክፍያ አካውንቶች'], ['categories', '🗂️', 'ምድቦች'], ['ads', '📣', 'ማስታወቂያዎች'], ['inquiries', '✉️', 'የማስታወቂያ ጥያቄዎች'], ['reports', '🚩', 'ሪፖርቶች'], ['pricing', '🏷️', 'ክፍያዎችና ቅናሾች'], ['settings', '⚙️', 'ቅንብር']];
 
   let dashRenderToken = 0;
   async function render(parts, q, ST, root) {
@@ -210,6 +210,55 @@
   }
 
   const ADM = {
+    async marketing(m, q) {
+      const days = [7, 30, 90].includes(Number(q.days)) ? Number(q.days) : 30;
+      const A = await api.adm.analyticsSummary(days);
+      const number = v => Number(v || 0).toLocaleString('en-US');
+
+      const dailyRows = (A.daily || []).slice().reverse().map(d => `
+        <tr><td>${esc(String(d.day || '').slice(0, 10))}</td><td>${number(d.page_views)}</td><td>${number(d.visitors)}</td></tr>
+      `);
+      const productRows = (A.top_products || []).map(p => `
+        <tr><td><a href="#/item/${esc(p.listing_id || '')}" style="text-decoration:underline">${esc(p.title || '—')}</a></td><td><b>${number(p.views)}</b></td></tr>
+      `);
+      const searchRows = (A.top_searches || []).map(s => `
+        <tr><td>${esc(s.term || '')}</td><td><b>${number(s.searches)}</b></td></tr>
+      `);
+      const sourceRows = (A.sources || []).map(s => `
+        <tr><td>${esc(s.source || 'direct')}</td><td><b>${number(s.visits)}</b></td></tr>
+      `);
+
+      m.innerHTML =
+        head('📣 Marketing Analytics', 'የHBMR Market ጎብኚዎችን፣ የእቃ እይታንና የSearch እንቅስቃሴን ይከታተሉ።') +
+        `<form class="toolbar" id="marketingRange">
+          <label>የሪፖርት ጊዜ</label>
+          <select name="days">
+            <option value="7" ${days === 7 ? 'selected' : ''}>የመጨረሻ 7 ቀናት</option>
+            <option value="30" ${days === 30 ? 'selected' : ''}>የመጨረሻ 30 ቀናት</option>
+            <option value="90" ${days === 90 ? 'selected' : ''}>የመጨረሻ 90 ቀናት</option>
+          </select>
+          <button class="btn sm" type="submit">ሪፖርት አሳይ</button>
+        </form>` +
+        `<div class="kpis">
+          ${kpi('ጠቅላላ ገጽ እይታ', number(A.page_views), 1)}
+          ${kpi('ልዩ ጎብኚዎች', number(A.unique_visitors))}
+          ${kpi('Sessions', number(A.sessions))}
+          ${kpi('የምርት እይታ', number(A.product_views))}
+          ${kpi('Searches', number(A.searches))}
+          ${kpi('PWA Installs (tracked)', number(A.installs))}
+        </div>` +
+        `<div class="panel"><h3>📅 የዕለት ሪፖርት</h3>${tbl(['ቀን', 'Page Views', 'Visitors'], dailyRows, 'በዚህ ጊዜ የተመዘገበ ጉብኝት የለም።')}</div>` +
+        `<div class="panel"><h3>🔥 በብዛት የታዩ ምርቶች</h3>${tbl(['የምርት ስም', 'Views'], productRows, 'የምርት እይታ ገና አልተመዘገበም።')}</div>` +
+        `<div class="panel"><h3>🔎 በብዛት የተፈለጉ ቃላት</h3>${tbl(['Search Term', 'Searches'], searchRows, 'Search ገና አልተመዘገበም።')}</div>` +
+        `<div class="panel"><h3>🌍 የጎብኚዎች መገኛ (Traffic Sources)</h3>${tbl(['Source', 'Visits'], sourceRows, 'የTraffic Source መረጃ የለም።')}</div>` +
+        `<div class="note info">ማስታወሻ፦ እነዚህ ከAnalytics ስርዓቱ መጀመሪያ ቀን ጀምሮ የተመዘገቡ መረጃዎች ናቸው። ከዚያ በፊት የነበሩ ጎብኚዎች በኋላ ተመልሰው አይታዩም።</div>`;
+
+      $('#marketingRange').onsubmit = e => {
+        e.preventDefault();
+        const d = new FormData(e.target);
+        location.hash = '#/dash/marketing?days=' + encodeURIComponent(d.get('days'));
+      };
+    },
     async overview(m) {
       const [P, L, S] = await Promise.all([api.adm.payments(), api.adm.listings(), api.adm.sellers()]);
       const A = accOnly(P), pend = P.filter(p => p.status === 'pending'), sum = a => a.reduce((x, p) => x + Number(p.amount), 0);
